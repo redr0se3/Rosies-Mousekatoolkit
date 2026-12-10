@@ -1,0 +1,71 @@
+# Example --config file for dbloot. Every field is optional and has a
+# sane built-in default — this file only exists for the fields the
+# spec calls out as "config-file fields, not required flags": loot
+# keywords, timeouts, and the local filesystem paths that opt in to
+# Phase 0 harvesting / backup discovery / the webshell cross-check.
+# Nothing here authorizes a state-changing action — that is
+# --confirm-exploit's job alone, on purpose: a config file is something
+# a target environment's filesystem could tamper with, and exploit
+# authorization must come from the operator's own command line.
+
+# Table/column name keywords the loot sweep matches (case-insensitive
+# substring match). Uncomment to override the built-in default list.
+# loot_keywords:
+#   - pass
+#   - pwd
+#   - secret
+#   - token
+#   - key
+#   - ssn
+#   - email
+#   - admin
+#   - credit
+#   - cvv
+
+# Every query is cancelled after this many seconds — a full table-walk
+# loot sweep against a large schema skips and logs on timeout rather
+# than hanging and eating exam clock.
+query_timeout_seconds: 15
+
+# The initial connection attempt (including each Phase 0 default-
+# credential probe) is cancelled after this many seconds, separately
+# from the per-query timeout above.
+connect_timeout_seconds: 10
+
+# Local filesystem roots (a mounted SMB share, a web server's document
+# root reached via an existing foothold) Phase 0's config-harvesting
+# check scans for web.config / .env / wp-config.php / appsettings.json /
+# applicationHost.config / context.xml. Left empty, that check is
+# skipped entirely — there's nothing to scan without a foothold.
+# harvest_paths:
+#   - /mnt/webroot-share
+
+# Local filesystem roots scanned for .bak/.sql/.mdf/.ldf backup files —
+# "high-value even with zero live DB access."
+# backup_search_paths:
+#   - /mnt/backups-share
+
+# Local filesystem paths considered "reachable from a web root," for
+# the DB-writes-webshell cross-check: if a DB's confirmed file-write
+# path (MySQL's secure_file_priv dir) resolves under one of these, it's
+# flagged as a distinct, critical finding.
+# web_root_paths:
+#   - /var/www/html
+
+# Override the built-in default/weak credential list Phase 0 sprays,
+# keyed by engine; each value is "user:pass" ("user:" means blank
+# password).
+# default_credentials:
+#   mysql:
+#     - "root:root"
+#     - "backup:backup123"
+#   mssql:
+#     - "sa:"
+#   postgres:
+#     - "postgres:postgres"
+
+# The attacker-controlled host the MSSQL UNC-coercion check points a
+# forced SMB authentication attempt at (for NetNTLM capture via
+# Responder). Left unset, that check only flags the path as available
+# without ever issuing the coercion query.
+# responder_host: 10.10.14.5
